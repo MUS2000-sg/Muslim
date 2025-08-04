@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الحضور والغياب</title>
+    <style>
+        /* أنماط تسجيل الدخول */
+        .login-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .login-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #3498db;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-title {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .login-input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-top: 25px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-error {
+            color: #e74c3c;
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 5px;
+            display: none;
+            width: 100%;
+        }
+
+        /* أنماط النظام الرئيسي */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #495057;
+            padding: 20px;
+            direction: rtl;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .crud {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: none;
+        }
+
+        .head {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .head h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .head p {
+            color: #ecf0f1;
+            font-size: 16px;
+        }
+
+        .inp {
+            padding: 25px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .inp input, .inp select, .inp textarea {
+            width: 100%;
+            height: 48px;
+            outline: none;
+            border: 1px solid #e0e0e0;
+            background: #f8f9fa;
+            margin: 8px 0;
+            border-radius: 6px;
+            padding: 12px 15px;
+            color: #495057;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .inp textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .inp input:focus, .inp select:focus, .inp textarea:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            background: white;
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .date-inputs input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        #submt {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #submt:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload label {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload label:hover {
+            background: #e9ecef;
+        }
+
+        .file-name {
+            flex: 1;
+            padding: 10px;
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 25px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .export-btn.excel {
+            background: linear-gradient(135deg, #1d6f42, #165a32);
+        }
+
+        .export-btn.excel:hover {
+            background: linear-gradient(135deg, #165a32, #1d6f42);
+        }
+
+        .export-btn.word {
+            background: linear-gradient(135deg, #2b579a, #1e4b8f);
+        }
+
+        .export-btn.word:hover {
+            background: linear-gradient(135deg, #1e4b8f, #2b579a);
+        }
+
+        .search {
+            padding: 25px;
+            border-bottom: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .search input {
+            width: 100%;
+            height: 48px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 12px 15px;
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .search-by {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .search-by button {
+            flex: 1;
+            height: 48px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: #495057;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-by button:hover {
+            background: linear-gradient(135deg, #e9ecef, #dee2e6);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-by button#search-absence {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+        }
+
+        .search-by button#search-absence:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+        }
+
+        .table-container {
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            text-align: center;
+            border-collapse: collapse;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        table th {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            border: none;
+        }
+
+        table td {
+            padding: 12px 15px;
+            background-color: white;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        table tr:hover td {
+            background-color: #f8f9fa;
+        }
+
+        table button {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            margin: 0 3px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        table button.update {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        table button.update:hover {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        table button.delete {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        table button.delete:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .present {
+            color: #27ae60;
+            font-weight: 600;
+            background-color: rgba(46, 204, 113, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .absent {
+            color: #e74c3c;
+            font-weight: 600;
+            background-color: rgba(231, 76, 60, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .vacation {
+            color: #f39c12;
+            font-weight: 600;
+            background-color: rgba(243, 156, 18, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            margin: 0 25px 25px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert.success {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.9), rgba(39, 174, 96, 0.9));
+            color: white;
+            display: block;
+        }
+
+        .alert.error {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.9), rgba(192, 57, 43, 0.9));
+            color: white;
+            display: block;
+        }
+
+        .absence-results {
+            background: white;
+            padding: 25px;
+            margin: 0 25px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .absence-results h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 22px;
+            border-bottom: 2px solid #f1f1f1;
+            padding-bottom: 10px;
+        }
+
+        .absence-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .absence-summary p {
+            font-size: 18px;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .absence-summary strong {
+            color: #e74c3c;
+        }
+
+        .absence-details {
+            margin-top: 15px;
+        }
+
+        .absence-details h4 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .absence-details ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .absence-details li {
+            padding: 12px 15px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 3px solid #3498db;
+            transition: all 0.3s ease;
+        }
+
+        .absence-details li:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .printable, .printable * {
+                visibility: visible;
+            }
+            .printable {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            table, th, td {
+                border: 1px solid black;
+            }
+            th, td {
+                padding: 8px;
+                text-align: right;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .login-image {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .crud {
+                width: 95%;
+            }
+            
+            .date-inputs {
+                flex-direction: column;
+            }
+            
+            .date-inputs input {
+                width: 100%;
+            }
+            
+            .search-by {
+                flex-direction: column;
+            }
+            
+            .search-by button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            table button {
+                padding: 6px 10px;
+                font-size: 13px;
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</head>
+<body>
+    <!-- صفحة تسجيل الدخول -->
+    <div id="loginPage" class="login-container">
+        <img src="photo_2025-07-09_20-56-27.jpg" alt="صورة المستخدم" class="login-image" id="userImage">
+        <h2 class="login-title">تسجيل الدخول للنظام</h2>
+        <input type="text" id="username" class="login-input" placeholder="اسم المستخدم">
+        <input type="password" id="password" class="login-input" placeholder="كلمة المرور">
+        <button id="loginBtn" class="login-btn">تسجيل الدخول</button>
+        <div id="loginError" class="login-error">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+    </div>
+
+    <!-- النظام الرئيسي -->
+    <div class="crud" id="mainSystem">
+        <div class="head">
+            <h2>نظام إدارة الحضور والغياب</h2>
+            <p>نظام متكامل لإدارة حضور المحاضرين وتقارير الغياب</p>
+        </div>
+
+        <div id="alertMessage" class="alert" style="display: none;"></div>
+
+        <div class="inp">
+            <input type="text" id="fullName" placeholder="الاسم الكامل">
+            <input type="text" id="lecturerName" placeholder="اسم المحاضر">
+            
+            <select id="unit">
+                <option value="">اختر الوحدة...</option>
+                <option value="التعليم والتعلم">التعليم والتعلم</option>
+                <option value="تقيم التعلم">تقيم التعلم</option>
+                <option value="القياس والتغذيه الراجعه">القياس والتغذيه الراجعه</option>
+                <option value="تطوير المحتوى الرقمي">تطوير المحتوى الرقمي</option>
+                <option value="أستراتيجيات التيسير وطرائق التدريس">أستراتيجيات التيسير وطرائق التدريس</option>
+                <option value="أخلاقيات مهنة التعلم">أخلاقيات مهنة التعلم</option>
+                <option value="جودة التعلم">جودة التعلم</option>
+                <option value="البحث العلمي">البحث العلمي</option>
+            </select>
+            
+            <input type="text" id="specialization" placeholder="التخصص">
+            <input type="text" id="course" placeholder="الدورة">
+            
+            <div class="date-inputs">
+                <input type="date" id="dayDate" placeholder="تاريخ اليوم">
+                <input type="date" id="courseStartDate" placeholder="تاريخ بداية الدورة">
+                <input type="date" id="courseEndDate" placeholder="تاريخ نهاية الدورة">
+            </div>
+            
+            <select id="attendanceStatus">
+                <option value="حاضر">حاضر</option>
+                <option value="غائب">غائب</option>
+                <option value="إجازة">إجازة</option>
+            </select>
+            
+            <div class="file-upload">
+                <input type="file" id="fileUpload" accept=".pdf,.doc,.docx,.jpg,.png">
+                <label for="fileUpload">اختر ملف</label>
+                <div class="file-name" id="fileName">لم يتم اختيار ملف</div>
+            </div>
+            
+            <textarea id="notes" placeholder="ملاحظات"></textarea>
+            
+            <button id="submt">تسجيل الحضور <span style="font-size: 18px;">+</span></button>
+        </div>
+
+        <div class="export-buttons">
+            <button class="export-btn excel" id="exportExcel">📊 تصدير إلى Excel</button>
+            <button class="export-btn word" id="exportWord">📝 تصدير إلى Word</button>
+        </div>
+
+        <div class="search">
+            <input type="text" placeholder="ابحث بالاسم الكامل..." id="search">
+            <div class="search-by">
+                <button id="search-name">🔍 بحث بالاسم الكامل</button>
+                <button id="search-lecturer">👨‍🏫 بحث باسم المحاضر</button>
+                <button id="search-absence">📅 بحث عن الغياب</button>
+            </div>
+        </div>
+
+        <div id="absenceResults" class="absence-results">
+            <h3>📊 تقرير الغياب</h3>
+            <div id="absenceSummary" class="absence-summary"></div>
+            <div id="absenceDetails" class="absence-details"></div>
+        </div>
+
+        <div class="table-container">
+            <table id="attendance-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الاسم الكامل</th>
+                        <th>اسم المحاضر</th>
+                        <th>الوحدة</th>
+                        <th>التخصص</th>
+                        <th>الدورة</th>
+                        <th>تاريخ اليوم</th>
+                        <th>تاريخ بداية الدورة</th>
+                        <th>تاريخ نهاية الدورة</th>
+                        <th>الحالة</th>
+                        <th>الملف</th>
+                        <th>ملاحظات</th>
+                        <th class="no-print">تعديل</th>
+                        <th class="no-print">حذف</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // بيانات تسجيل الدخول
+        const validUsername = "مسلم لطيف";
+        const validPassword = "11";
+
+        // عناصر تسجيل الدخول
+        const loginPage = document.getElementById('loginPage');
+        const mainSystem = document.getElementById('mainSystem');
+        const loginBtn = document.getElementById('loginBtn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginError = document.getElementById('loginError');
+        const userImage = document.getElementById('userImage');
+
+        // نظام تسجيل الدخول
+        loginBtn.addEventListener('click', function() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if(username === validUsername && password === validPassword) {
+                loginPage.style.display = 'none';
+                mainSystem.style.display = 'block';
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dayDate').value = today;
+                showData();
+            } else {
+                loginError.style.display = 'block';
+                loginPage.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    loginPage.style.animation = '';
+                }, 500);
+            }
+        });
+
+        passwordInput.addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') {
+                loginBtn.click();
+            }
+        });
+
+        // تعريف العناصر
+        const fullName = document.getElementById('fullName');
+        const lecturerName = document.getElementById('lecturerName');
+        const unit = document.getElementById('unit');
+        const specialization = document.getElementById('specialization');
+        const course = document.getElementById('course');
+        const dayDate = document.getElementById('dayDate');
+        const courseStartDate = document.getElementById('courseStartDate');
+        const courseEndDate = document.getElementById('courseEndDate');
+        const attendanceStatus = document.getElementById('attendanceStatus');
+        const fileUpload = document.getElementById('fileUpload');
+        const fileName = document.getElementById('fileName');
+        const notes = document.getElementById('notes');
+        const submit = document.getElementById('submt');
+        const searchInput = document.getElementById('search');
+        const searchNameBtn = document.getElementById('search-name');
+        const searchLecturerBtn = document.getElementById('search-lecturer');
+        const searchAbsenceBtn = document.getElementById('search-absence');
+        const exportExcelBtn = document.getElementById('exportExcel');
+        const exportWordBtn = document.getElementById('exportWord');
+        const tbody = document.getElementById('tbody');
+        const alertMessage = document.getElementById('alertMessage');
+        const absenceResults = document.getElementById('absenceResults');
+        const absenceSummary = document.getElementById('absenceSummary');
+        const absenceDetails = document.getElementById('absenceDetails');
+
+        // تهيئة المتغيرات
+        let attendanceData = JSON.parse(localStorage.getItem('attendance')) || [];
+        let currentMood = 'create';
+        let selectedIndex = 0;
+        let searchMood = 'fullName'; // تغيير القيمة الافتراضية للبحث بالاسم الكامل
+        let nextId = attendanceData.length > 0 ? Math.max(...attendanceData.map(item => item.id)) + 1 : 1;
+        let currentFile = null;
+
+        // إدارة تحميل الملفات
+        fileUpload.addEventListener('change', function(e) {
+            if(e.target.files.length > 0) {
+                currentFile = e.target.files[0];
+                fileName.textContent = currentFile.name;
+            } else {
+                currentFile = null;
+                fileName.textContent = 'لم يتم اختيار ملف';
+            }
+        });
+
+        // دالة عرض رسالة تنبيه
+        function showAlert(message, type) {
+            alertMessage.textContent = message;
+            alertMessage.className = 'alert ' + type;
+            alertMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                alertMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        // دالة قراءة الملف كـ base64
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // دالة تسجيل/تحديث الحضور
+        submit.onclick = async function() {
+            if(!fullName.value || !lecturerName.value || !unit.value || !specialization.value || !course.value) {
+                showAlert("الرجاء ملء جميع الحقول المطلوبة", "error");
+                return;
+            }
+
+            let fileBase64 = '';
+            if(currentFile) {
+                try {
+                    fileBase64 = await readFileAsBase64(currentFile);
+                } catch (error) {
+                    showAlert("حدث خطأ أثناء قراءة الملف", "error");
+                    return;
+                }
+            }
+
+            const newRecord = {
+                id: currentMood === 'create' ? nextId++ : attendanceData[selectedIndex].id,
+                fullName: fullName.value,
+                lecturerName: lecturerName.value,
+                unit: unit.value,
+                specialization: specialization.value,
+                course: course.value,
+                dayDate: dayDate.value,
+                courseStartDate: courseStartDate.value,
+                courseEndDate: courseEndDate.value,
+                status: attendanceStatus.value,
+                file: fileBase64,
+                fileName: currentFile ? currentFile.name : '',
+                notes: notes.value
+            };
+
+            if(currentMood === 'create') {
+                attendanceData.push(newRecord);
+                showAlert("تم تسجيل الحضور بنجاح", "success");
+            } else {
+                attendanceData[selectedIndex] = newRecord;
+                currentMood = 'create';
+                submit.innerHTML = 'تسجيل الحضور <span style="font-size: 18px;">+</span>';
+                showAlert("تم تحديث البيانات بنجاح", "success");
+            }
+
+            localStorage.setItem('attendance', JSON.stringify(attendanceData));
+            clearForm();
+            showData();
+        };
+
+        // دالة مسح الحقول
+        function clearForm() {
+            fullName.value = '';
+            lecturerName.value = '';
+            unit.value = '';
+            specialization.value = '';
+            course.value = '';
+            dayDate.value = new Date().toISOString().split('T')[0];
+            courseStartDate.value = '';
+            courseEndDate.value = '';
+            attendanceStatus.value = 'حاضر';
+            fileUpload.value = '';
+            fileName.textContent = 'لم يتم اختيار ملف';
+            notes.value = '';
+            currentFile = null;
+        }
+
+        // دالة عرض البيانات
+        function showData(data = attendanceData) {
+            let table = '';
+            data.forEach((item, index) => {
+                table += `
+                <tr>
+                    <td>${item.id}</td>
+                    <td>${item.fullName}</td>
+                    <td>${item.lecturerName}</td>
+                    <td>${item.unit}</td>
+                    <td>${item.specialization}</td>
+                    <td>${item.course}</td>
+                    <td>${formatDate(item.dayDate)}</td>
+                    <td>${formatDate(item.courseStartDate)}</td>
+                    <td>${formatDate(item.courseEndDate)}</td>
+                    <td class="${getStatusClass(item.status)}">${item.status}</td>
+                    <td>${item.file ? `<a href="#" onclick="downloadFile(${index})">${item.fileName}</a>` : 'لا يوجد'}</td>
+                    <td>${item.notes || 'لا يوجد'}</td>
+                    <td class="no-print"><button onclick="updateData(${index})" class="update">✏️ تعديل</button></td>
+                    <td class="no-print"><button onclick="deleteData(${index})" class="delete">🗑️ حذف</button></td>
+                </tr>
+                `;
+            });
+            tbody.innerHTML = table;
+        }
+
+        // دالة تنزيل الملف
+        function downloadFile(index) {
+            const record = attendanceData[index];
+            if(!record.file) return;
+            
+            const link = document.createElement('a');
+            link.href = record.file;
+            link.download = record.fileName;
+            link.click();
+        }
+
+        // دالة تنسيق التاريخ
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('ar-EG', options);
+        }
+
+        // دالة الحصول على كلاس حسب حالة الحضور
+        function getStatusClass(status) {
+            switch(status) {
+                case 'حاضر': return 'present';
+                case 'غائب': return 'absent';
+                case 'إجازة': return 'vacation';
+                default: return '';
+            }
+        }
+
+        // دالة التعديل
+        function updateData(index) {
+            const record = attendanceData[index];
+            fullName.value = record.fullName;
+            lecturerName.value = record.lecturerName;
+            unit.value = record.unit;
+            specialization.value = record.specialization;
+            course.value = record.course;
+            dayDate.value = record.dayDate;
+            courseStartDate.value = record.courseStartDate;
+            courseEndDate.value = record.courseEndDate;
+            attendanceStatus.value = record.status;
+            notes.value = record.notes || '';
+            
+            if(record.file) {
+                fileName.textContent = record.fileName;
+                currentFile = { name: record.fileName };
+            } else {
+                fileName.textContent = 'لم يتم اختيار ملف';
+                currentFile = null;
+            }
+            
+            submit.innerHTML = '💾 حفظ التعديلات';
+            currentMood = 'update';
+            selectedIndex = index;
+            
+            document.querySelector('.inp').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // دالة الحذف مع إعادة ترقيم السجلات
+        function deleteData(index) {
+            if(confirm("هل أنت متأكد من حذف هذا السجل؟")) {
+                attendanceData.splice(index, 1);
+                
+                attendanceData.forEach((item, i) => {
+                    item.id = i + 1;
+                });
+                
+                nextId = attendanceData.length + 1;
+                
+                localStorage.setItem('attendance', JSON.stringify(attendanceData));
+                showData();
+                showAlert("تم حذف السجل بنجاح", "success");
+            }
+        }
+
+        // دالة البحث عن الغياب
+        function searchAbsence() {
+            const name = searchInput.value.trim();
+            
+            if (!name) {
+                showAlert("الرجاء إدخال الاسم الكامل للبحث عن الغياب", "error");
+                return;
+            }
+
+            const employeeRecords = attendanceData.filter(record => 
+                record.fullName.includes(name) && 
+                record.status === 'غائب'
+            );
+
+            if (employeeRecords.length === 0) {
+                absenceSummary.innerHTML = `
+                    <p>لا توجد أيام غياب مسجلة للمحاضر: <strong>${name}</strong></p>
+                `;
+                absenceDetails.innerHTML = '';
+            } else {
+                const totalAbsence = employeeRecords.length;
+                absenceSummary.innerHTML = `
+                    <p>نتائج البحث عن المحاضر: <strong>${name}</strong></p>
+                    <p>عدد أيام الغياب: <strong>${totalAbsence} يوم</strong></p>
+                `;
+                
+                let detailsHTML = '<h4>📅 تفاصيل أيام الغياب:</h4><ul>';
+                employeeRecords.forEach(record => {
+                    detailsHTML += `
+                        <li>
+                            <strong>التاريخ:</strong> ${formatDate(record.dayDate)} | 
+                            <strong>اسم المحاضر:</strong> ${record.lecturerName} | 
+                            <strong>الوحدة:</strong> ${record.unit} | 
+                            <strong>الدورة:</strong> ${record.course}
+                        </li>
+                    `;
+                });
+                detailsHTML += '</ul>';
+                
+                absenceDetails.innerHTML = detailsHTML;
+            }
+
+            absenceResults.style.display = 'block';
+            absenceResults.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // دالة البحث
+        function searchData(value) {
+            absenceResults.style.display = 'none';
+            
+            const filteredData = attendanceData.filter(record => {
+                if(searchMood === 'fullName') {
+                    return record.fullName.toLowerCase().includes(value.toLowerCase());
+                } else if(searchMood === 'lecturerName') {
+                    return record.lecturerName.toLowerCase().includes(value.toLowerCase());
+                }
+            });
+            showData(filteredData);
+        }
+
+        // دالة تصدير إلى Excel
+        exportExcelBtn.addEventListener('click', function() {
+            const data = attendanceData.map(item => ({
+                'التسلسل': item.id,
+                'الاسم الكامل': item.fullName,
+                'اسم المحاضر': item.lecturerName,
+                'الوحدة': item.unit,
+                'التخصص': item.specialization,
+                'الدورة': item.course,
+                'تاريخ اليوم': formatDate(item.dayDate),
+                'تاريخ بداية الدورة': formatDate(item.courseStartDate),
+                'تاريخ نهاية الدورة': formatDate(item.courseEndDate),
+                'الحالة': item.status,
+                'الملف': item.fileName || 'لا يوجد',
+                'ملاحظات': item.notes || 'لا يوجد'
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(data);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "حضور المحاضرين");
+            
+            const wscols = [
+                {wch: 8},  // التسلسل
+                {wch: 20}, // الاسم الكامل
+                {wch: 20}, // اسم المحاضر
+                {wch: 25}, // الوحدة
+                {wch: 20}, // التخصص
+                {wch: 15}, // الدورة
+                {wch: 15}, // تاريخ اليوم
+                {wch: 20}, // تاريخ بداية الدورة
+                {wch: 20}, // تاريخ نهاية الدورة
+                {wch: 10}, // الحالة
+                {wch: 20}, // الملف
+                {wch: 30}  // ملاحظات
+            ];
+            worksheet['!cols'] = wscols;
+            
+            XLSX.writeFile(workbook, "حضور_المحاضرين.xlsx");
+            showAlert("تم تصدير البيانات إلى ملف Excel بنجاح", "success");
+        });
+
+        // دالة تصدير إلى Word مع إضافة تاريخ بداية ونهاية الدورة
+        exportWordBtn.addEventListener('click', function() {
+            // إنشاء محتوى HTML للجدول
+            let htmlContent = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" 
+                      xmlns:w="urn:schemas-microsoft-com:office:word" 
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>تقرير الحضور والغياب</title>
+                    <style>
+                        body {
+                            font-family: 'Tajawal', Arial, sans-serif;
+                            direction: rtl;
+                        }
+                        h1 {
+                            text-align: center;
+                            color: #2c3e50;
+                        }
+                        .page {
+                            page-break-after: always;
+                            margin: 20px 0;
+                        }
+                        .page:last-child {
+                            page-break-after: auto;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 10px 0;
+                        }
+                        th {
+                            background-color: #2c3e50;
+                            color: white;
+                            padding: 10px;
+                            text-align: center;
+                        }
+                        td {
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: center;
+                        }
+                        tr:nth-child(even) {
+                            background-color: #f2f2f2;
+                        }
+                        .present {
+                            color: #27ae60;
+                        }
+                        .absent {
+                            color: #e74c3c;
+                        }
+                        .vacation {
+                            color: #f39c12;
+                        }
+                        .page-header {
+                            text-align: center;
+                            margin-bottom: 20px;
+                        }
+                        .page-footer {
+                            text-align: left;
+                            margin-top: 20px;
+                            font-size: 12px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="page-header">
+                        <h1>تقرير الحضور والغياب</h1>
+                        <p>تاريخ التقرير: ${formatDate(new Date().toISOString())}</p>
+                        <p>إجمالي السجلات: ${attendanceData.length}</p>
+                    </div>
+            `;
+
+            // تقسيم البيانات إلى صفحات كل 10 سجلات
+            const itemsPerPage = 10;
+            const pageCount = Math.ceil(attendanceData.length / itemsPerPage);
+            
+            for (let i = 0; i < pageCount; i++) {
+                const start = i * itemsPerPage;
+                const end = start + itemsPerPage;
+                const pageData = attendanceData.slice(start, end);
+                
+                htmlContent += `
+                    <div class="page">
+                        <h2>الصفحة ${i + 1} من ${pageCount}</h2>
+                        <table border="1">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>الاسم الكامل</th>
+                                    <th>اسم المحاضر</th>
+                                    <th>الوحدة</th>
+                                    <th>التخصص</th>
+                                    <th>الدورة</th>
+                                    <th>تاريخ بداية الدورة</th>
+                                    <th>تاريخ نهاية الدورة</th>
+                                    <th>تاريخ اليوم</th>
+                                    <th>حالة الحضور</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                // إضافة بيانات الجدول للصفحة الحالية
+                pageData.forEach(item => {
+                    htmlContent += `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td>${item.fullName}</td>
+                            <td>${item.lecturerName}</td>
+                            <td>${item.unit}</td>
+                            <td>${item.specialization}</td>
+                            <td>${item.course}</td>
+                            <td>${formatDate(item.courseStartDate)}</td>
+                            <td>${formatDate(item.courseEndDate)}</td>
+                            <td>${formatDate(item.dayDate)}</td>
+                            <td class="${getStatusClass(item.status)}">${item.status}</td>
+                        </tr>
+                    `;
+                });
+
+                htmlContent += `
+                            </tbody>
+                        </table>
+                        <div class="page-footer">
+                            صفحة ${i + 1} - تاريخ الطباعة: ${formatDate(new Date().toISOString())}
+                        </div>
+                    </div>
+                `;
+            }
+
+            htmlContent += `
+                </body>
+                </html>
+            `;
+
+            // إنشاء ملف Word
+            const blob = new Blob(['\ufeff', htmlContent], {
+                type: 'application/msword'
+            });
+
+            // تنزيل الملف
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'تقرير_الحضور_والغياب.doc';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showAlert("تم تصدير البيانات إلى ملف Word بنجاح", "success");
+        });
+
+        // أحداث البحث
+        searchNameBtn.onclick = function() {
+            searchMood = 'fullName';
+            searchInput.placeholder = 'ابحث بالاسم الكامل...';
+            searchInput.focus();
+            searchInput.value = '';
+            showData();
+        };
+
+        searchLecturerBtn.onclick = function() {
+            searchMood = 'lecturerName';
+            searchInput.placeholder = 'ابحث باسم المحاضر...';
+            searchInput.focus();
+            searchInput.value = '';
+            showData();
+        };
+
+        searchAbsenceBtn.onclick = function() {
+            searchAbsence();
+        };
+
+        searchInput.onkeyup = function() {
+            if (searchMood !== 'absence') {
+                searchData(this.value);
+            }
+        };
+
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (searchMood === 'fullName' || searchMood === 'lecturerName') {
+                    searchData(this.value);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
